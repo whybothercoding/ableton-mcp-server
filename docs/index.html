@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ableton-mcp-server: MCP server for Ableton Live 12+</title>
+<meta name="description" content="Read, compose, mix and automate an Ableton Live Set from an MCP client, through a Remote Script that runs inside Live. Open source, MIT.">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1b1d21; --muted:#5b616b; --line:#dfe2e7; --code:#f4f5f7; --link:#0a58ca; }
+@media (prefers-color-scheme: dark) { :root { --bg:#101215; --fg:#e6e8eb; --muted:#9aa1ac; --line:#2b2f36; --code:#191c21; --link:#7ab3ff; } }
+body { margin:0 auto; max-width:46rem; padding:2.5rem 1.25rem; background:var(--bg); color:var(--fg); font:1rem/1.6 system-ui,sans-serif; }
+h1 { font-size:2rem; line-height:1.2; margin:0 0 .5rem; overflow-wrap:anywhere; }
+h2 { margin:2.5rem 0 .75rem; font-size:1.3rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+a { color:var(--link); }
+.lead { font-size:1.15rem; color:var(--muted); margin-top:0; }
+code, pre { font-family:ui-monospace,Menlo,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.1em .3em; }
+pre { padding:.9rem 1rem; overflow-x:auto; }
+pre code { padding:0; font-size:1em; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:.93rem; }
+th, td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.45rem .6rem .45rem 0; }
+footer { margin-top:3rem; color:var(--muted); font-size:.88rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>ableton-mcp-server</h1>
+<p class="lead">Let an MCP client read, compose, mix and automate your Ableton Live Set.</p>
+<p><a href="https://github.com/whybothercoding/ableton-mcp-server">Source on GitHub</a> · <a href="#install">Install</a> · <a href="#limits">What it cannot do</a> · MIT license</p>
+
+<pre><code>MCP client
+    |  stdio
+Node.js server
+    |  TCP, localhost:9877
+Remote Script inside Live</code></pre>
+
+<h2>What you can do</h2>
+<div class="scroll"><table>
+<tr><th>Area</th><th>What it covers</th></tr>
+<tr><td>Inspect</td><td>Map the whole Set, read devices and parameters, browse and search Live's library</td></tr>
+<tr><td>Compose</td><td>Generate drum patterns, chord progressions, basslines and melodies; transform existing notes</td></tr>
+<tr><td>Edit</td><td>Tracks, scenes, clips, notes, warp markers, racks and devices; set parameters by the value Live displays, such as <code>1.5 kHz</code></td></tr>
+<tr><td>Mix</td><td>Mixer and routing, meters, and loudness analysis of a bounce (needs <code>ffmpeg</code>)</td></tr>
+<tr><td>Automate</td><td>Draw clip envelopes, ramp parameters live, emulated follow actions</td></tr>
+<tr><td>Batch</td><td>Up to 100 operations in one round trip</td></tr>
+</table></div>
+
+<h2>Built for a Set you care about</h2>
+<ul>
+<li>Most edits are one undo step each in Live; see the <a href="https://github.com/whybothercoding/ableton-mcp-server#errors-timing-and-undo">exceptions</a>. Recording and ramps behave differently.</li>
+<li><code>delete</code> requires the expected name, so a shifted index cannot remove the wrong object.</li>
+<li>The <code>record</code> tool, which can overwrite your timeline, and <code>eval_python</code> stay hidden until you enable both an opt-in file and an environment variable.</li>
+</ul>
+<p><strong>Know before installing:</strong> the Remote Script's local socket has no authentication. Any program running on your computer can send it commands.</p>
+
+<h2 id="install">Install</h2>
+<p>You need Ableton Live 12 or newer (developed against 12.4; some features depend on the edition) and Node.js 18+.</p>
+<ol>
+<li>Build and copy the Remote Script into your User Library:
+<pre><code>git clone https://github.com/whybothercoding/ableton-mcp-server.git
+cd ableton-mcp-server
+npm install
+npm run build
+npm run deploy</code></pre></li>
+<li>Restart Live. In <em>Preferences → Link, Tempo &amp; MIDI</em>, choose <strong>AbletonMCP</strong> as a Control Surface, with Input and Output set to <em>None</em>.</li>
+<li>Register the server. In Claude Code, from the repo folder:
+<pre><code>claude mcp add ableton -- node "$(pwd)/dist/index.js"</code></pre>
+Other clients: run <code>node</code> with the absolute path to <code>dist/index.js</code>.</li>
+<li>Ask your client to call <code>get_health</code>.</li>
+</ol>
+<p><a href="https://github.com/whybothercoding/ableton-mcp-server#installation">Manual install, configuration</a> and <a href="https://github.com/whybothercoding/ableton-mcp-server#troubleshooting">troubleshooting</a>.</p>
+
+<h2 id="limits">Beyond Live's Python API</h2>
+<div class="scroll"><table>
+<tr><th>Feature</th><th>Status</th></tr>
+<tr><td>Follow actions</td><td>Emulated; held in memory, lost when Live restarts</td></tr>
+<tr><td>Arrangement automation</td><td>Works, by drawing on a Session clip and copying it to the Arrangement</td></tr>
+<tr><td>Browser search</td><td>Works, through an index the server builds</td></tr>
+<tr><td>Bounce</td><td>Works by recording in real time; audible</td></tr>
+<tr><td>Export, save, freeze, flatten</td><td>Not possible</td></tr>
+<tr><td>Group or reorder tracks</td><td>Not possible</td></tr>
+<tr><td>MIDI clock, key mapping, Preferences</td><td>Not possible</td></tr>
+</table></div>
+<p><a href="https://github.com/whybothercoding/ableton-mcp-server/blob/main/docs/beyond-the-api.md">All verdicts and what was tried</a>.</p>
+</main>
+<footer>An independent project, not affiliated with or endorsed by Ableton.</footer>
+</body>
+</html>
