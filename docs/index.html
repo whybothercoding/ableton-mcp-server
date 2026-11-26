@@ -8,53 +8,98 @@
 <meta name="description" content="Read, compose, mix and automate an Ableton Live Set from an MCP client, through a Remote Script that runs inside Live. Open source, MIT.">
 <link rel="icon" href="data:,">
 <style>
-:root { color-scheme: light dark; --bg:#fff; --fg:#1b1d21; --muted:#5b616b; --line:#dfe2e7; --code:#f4f5f7; --link:#0a58ca; }
-@media (prefers-color-scheme: dark) { :root { --bg:#101215; --fg:#e6e8eb; --muted:#9aa1ac; --line:#2b2f36; --code:#191c21; --link:#7ab3ff; } }
-body { margin:0 auto; max-width:46rem; padding:2.5rem 1.25rem; background:var(--bg); color:var(--fg); font:1rem/1.6 system-ui,sans-serif; }
-h1 { font-size:2rem; line-height:1.2; margin:0 0 .5rem; overflow-wrap:anywhere; }
-h2 { margin:2.5rem 0 .75rem; font-size:1.3rem; border-bottom:1px solid var(--line); padding-bottom:.3rem; }
+:root { color-scheme: light dark; --bg:#fff; --fg:#17191d; --muted:#575e69; --line:#e1e4ea; --card:#f7f8fa; --link:#0a58ca; --accent:#4f46e5; --tint:#eeedfd; --ok:#126b3a; --okbg:#e3f4ea; --no:#8a4b00; --nobg:#fcefdc; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e1014; --fg:#e8eaee; --muted:#9ca3af; --line:#282d36; --card:#161a21; --link:#8ab8ff; --accent:#a5a0ff; --tint:#22213d; --ok:#7ddba6; --okbg:#123223; --no:#f3c27a; --nobg:#37280f; } }
+* { box-sizing:border-box; }
+body { margin:0 auto; max-width:60rem; padding:0 1.25rem 3rem; background:var(--bg); color:var(--fg); font:1rem/1.6 system-ui,sans-serif; }
 a { color:var(--link); }
-.lead { font-size:1.15rem; color:var(--muted); margin-top:0; }
-code, pre { font-family:ui-monospace,Menlo,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+.hero { text-align:center; padding:4rem 0 2rem; }
+.eyebrow { display:inline-block; margin:0; padding:.2rem .8rem; border-radius:99px; background:var(--tint); color:var(--accent); font-size:.85rem; font-weight:600; }
+h1 { font-size:clamp(1.9rem,6vw,3.2rem); line-height:1.1; letter-spacing:-.02em; margin:1rem 0 .75rem; overflow-wrap:anywhere; }
+.lead { font-size:1.2rem; color:var(--muted); margin:0 auto; max-width:34rem; text-wrap:balance; }
+.cta { display:flex; flex-wrap:wrap; justify-content:center; gap:.75rem; margin-top:1.75rem; }
+.cta a { padding:.6rem 1.2rem; border-radius:8px; border:1px solid var(--line); text-decoration:none; font-weight:600; color:var(--fg); }
+.cta a:first-child { background:var(--fg); border-color:var(--fg); color:var(--bg); }
+h2 { margin:3.5rem 0 1.25rem; font-size:1.5rem; letter-spacing:-.01em; }
+h3 { margin:.6rem 0 .25rem; font-size:1rem; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; padding:0; margin:0; list-style:none; }
+.card, .node { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.1rem; }
+.card p, .node p { margin:0; color:var(--muted); font-size:.93rem; }
+.ic { width:2.25rem; height:2.25rem; padding:.45rem; border-radius:9px; background:var(--tint); stroke:var(--accent); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.flow { display:flex; align-items:stretch; margin:0; }
+.node { flex:1; text-align:center; }
+.link { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:0 .5rem; color:var(--muted); font:.78rem ui-monospace,Menlo,monospace; }
+.link::after { content:"\2194"; font-size:1.5rem; color:var(--accent); }
+figcaption { color:var(--muted); font-size:.88rem; margin-bottom:.75rem; }
+figure { margin:0; }
+.ask { background:var(--tint); border-radius:12px; padding:.8rem 1.1rem; font-weight:600; }
+.steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:.75rem; padding:0; margin:.75rem 0 0; list-style:none; counter-reset:s; }
+.steps li { counter-increment:s; border:1px solid var(--line); border-top:3px solid var(--accent); border-radius:10px; padding:.8rem; font-size:.9rem; color:var(--muted); }
+.steps li::before { content:counter(s); display:block; font-weight:700; color:var(--accent); }
+.steps code { display:block; background:none; padding:0; color:var(--fg); overflow-wrap:anywhere; }
+code, pre { font-family:ui-monospace,Menlo,monospace; font-size:.88em; background:var(--card); border-radius:5px; }
 code { padding:.1em .3em; }
-pre { padding:.9rem 1rem; overflow-x:auto; }
+pre { padding:.9rem 1rem; overflow-x:auto; border:1px solid var(--line); }
 pre code { padding:0; font-size:1em; }
+.note { display:flex; gap:.8rem; align-items:flex-start; margin-top:1rem; padding:1rem; border-radius:12px; background:var(--nobg); }
+.note .ic { flex:none; background:none; stroke:var(--no); }
+.note p { margin:0; }
 .scroll { overflow-x:auto; }
 table { border-collapse:collapse; width:100%; font-size:.93rem; }
-th, td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.45rem .6rem .45rem 0; }
-footer { margin-top:3rem; color:var(--muted); font-size:.88rem; }
+th, td { text-align:left; vertical-align:top; border-bottom:1px solid var(--line); padding:.6rem .6rem .6rem 0; }
+.pill { display:inline-block; white-space:nowrap; margin-right:.4rem; padding:0 .55rem; border-radius:99px; font-size:.78rem; font-weight:700; background:var(--okbg); color:var(--ok); }
+.pill.no { background:var(--nobg); color:var(--no); }
+footer { margin-top:3.5rem; border-top:1px solid var(--line); padding-top:1rem; color:var(--muted); font-size:.88rem; }
+@media (max-width:40rem) { .flow { flex-direction:column; } .link { padding:.4rem 0; } .link::after { content:"\2195"; } }
 </style>
 </head>
 <body>
 <main>
+<header class="hero">
+<p class="eyebrow">Open source · MIT · Ableton Live 12+</p>
 <h1>ableton-mcp-server</h1>
 <p class="lead">Let an MCP client read, compose, mix and automate your Ableton Live Set.</p>
-<p><a href="https://github.com/whybothercoding/ableton-mcp-server">Source on GitHub</a> · <a href="#install">Install</a> · <a href="#limits">What it cannot do</a> · MIT license</p>
+<nav class="cta"><a href="#install">Install</a><a href="https://github.com/whybothercoding/ableton-mcp-server">Source on GitHub</a><a href="#limits">What it cannot do</a></nav>
+</header>
 
-<pre><code>MCP client
-    |  stdio
-Node.js server
-    |  TCP, localhost:9877
-Remote Script inside Live</code></pre>
+<figure class="flow" aria-label="Architecture: MCP client, over stdio, to the Node.js server, over local TCP, to the Remote Script inside Live">
+<div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><h3>MCP client</h3><p>Claude Code, Claude Desktop and others</p></div>
+<div class="link">stdio</div>
+<div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></svg><h3>Node.js server</h3><p>Tools, validation, composition logic</p></div>
+<div class="link">localhost:9877</div>
+<div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M8 5v14M12 5v14M17 8v11M21 5v14"/></svg><h3>Remote Script</h3><p>Python, running inside Live</p></div>
+</figure>
 
 <h2>What you can do</h2>
-<div class="scroll"><table>
-<tr><th>Area</th><th>What it covers</th></tr>
-<tr><td>Inspect</td><td>Map the whole Set, read devices and parameters, browse and search Live's library</td></tr>
-<tr><td>Compose</td><td>Generate drum patterns, chord progressions, basslines and melodies; transform existing notes</td></tr>
-<tr><td>Edit</td><td>Tracks, scenes, clips, notes, warp markers, racks and devices; set parameters by the value Live displays, such as <code>1.5 kHz</code></td></tr>
-<tr><td>Mix</td><td>Mixer and routing, meters, and loudness analysis of a bounce (needs <code>ffmpeg</code>)</td></tr>
-<tr><td>Automate</td><td>Draw clip envelopes, ramp parameters live, emulated follow actions</td></tr>
-<tr><td>Batch</td><td>Up to 100 operations in one round trip</td></tr>
-</table></div>
+<ul class="grid">
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg><h3>Inspect</h3><p>Map the whole Set, read devices and parameters, browse and search Live's library.</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><h3>Compose</h3><p>Generate drum patterns, chord progressions, basslines and melodies, or transform existing notes.</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><h3>Edit</h3><p>Tracks, scenes, clips, notes, warp markers and devices. Set parameters by the value Live displays, such as <code>1.5 kHz</code>.</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4"/></svg><h3>Mix</h3><p>Mixer, routing, meters and loudness analysis of a bounce (needs <code>ffmpeg</code>).</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C9 18 9 6 15 6h6"/><circle cx="3" cy="18" r="1.5"/><circle cx="21" cy="6" r="1.5"/></svg><h3>Automate</h3><p>Draw clip envelopes, ramp parameters live, emulate follow actions.</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg><h3>Batch</h3><p>Up to 100 operations in one round trip.</p></li>
+</ul>
+
+<h2>From a sentence to a loop</h2>
+<figure>
+<figcaption>An illustration of the tool calls a client might make.</figcaption>
+<div class="ask">“Make me a four-bar drum loop and play it.”</div>
+<ol class="steps">
+<li><code>create</code>a MIDI track</li>
+<li><code>load_item</code>a drum kit onto it</li>
+<li><code>create</code>a 16-beat MIDI clip</li>
+<li><code>generate_notes</code>a drum pattern</li>
+<li><code>launch</code>the clip</li>
+</ol>
+</figure>
 
 <h2>Built for a Set you care about</h2>
-<ul>
-<li>Most edits are one undo step each in Live; see the <a href="https://github.com/whybothercoding/ableton-mcp-server#errors-timing-and-undo">exceptions</a>. Recording and ramps behave differently.</li>
-<li><code>delete</code> requires the expected name, so a shifted index cannot remove the wrong object.</li>
-<li>The <code>record</code> tool, which can overwrite your timeline, and <code>eval_python</code> stay hidden until you enable both an opt-in file and an environment variable.</li>
+<ul class="grid">
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg><h3>Undo</h3><p>Most edits are one undo step each in Live; see the <a href="https://github.com/whybothercoding/ableton-mcp-server#errors-timing-and-undo">exceptions</a>. Recording and ramps behave differently.</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6zM9 12l2 2 4-4"/></svg><h3>Guarded deletes</h3><p><code>delete</code> requires the expected name, so a shifted index cannot remove the wrong object.</p></li>
+<li class="card"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Gated by default</h3><p>The <code>record</code> tool, which can overwrite your timeline, and <code>eval_python</code> stay hidden until you enable both an opt-in file and an environment variable.</p></li>
 </ul>
-<p><strong>Know before installing:</strong> the Remote Script's local socket has no authentication. Any program running on your computer can send it commands.</p>
+<div class="note"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2 20h20zM12 10v4M12 17h.01"/></svg><p><strong>Know before installing:</strong> the Remote Script's local socket has no authentication. Any program running on your computer can send it commands.</p></div>
 
 <h2 id="install">Install</h2>
 <p>You need Ableton Live 12 or newer (developed against 12.4; some features depend on the edition) and Node.js 18+.</p>
@@ -76,13 +121,13 @@ Other clients: run <code>node</code> with the absolute path to <code>dist/index.
 <h2 id="limits">Beyond Live's Python API</h2>
 <div class="scroll"><table>
 <tr><th>Feature</th><th>Status</th></tr>
-<tr><td>Follow actions</td><td>Emulated; held in memory, lost when Live restarts</td></tr>
-<tr><td>Arrangement automation</td><td>Works, by drawing on a Session clip and copying it to the Arrangement</td></tr>
-<tr><td>Browser search</td><td>Works, through an index the server builds</td></tr>
-<tr><td>Bounce</td><td>Works by recording in real time; audible</td></tr>
-<tr><td>Export, save, freeze, flatten</td><td>Not possible</td></tr>
-<tr><td>Group or reorder tracks</td><td>Not possible</td></tr>
-<tr><td>MIDI clock, key mapping, Preferences</td><td>Not possible</td></tr>
+<tr><td>Follow actions</td><td><span class="pill">Emulated</span>held in memory, lost when Live restarts</td></tr>
+<tr><td>Arrangement automation</td><td><span class="pill">Works</span>by drawing on a Session clip and copying it to the Arrangement</td></tr>
+<tr><td>Browser search</td><td><span class="pill">Works</span>through an index the server builds</td></tr>
+<tr><td>Bounce</td><td><span class="pill">Works</span>by recording in real time; audible</td></tr>
+<tr><td>Export, save, freeze, flatten</td><td><span class="pill no">Not possible</span></td></tr>
+<tr><td>Group or reorder tracks</td><td><span class="pill no">Not possible</span></td></tr>
+<tr><td>MIDI clock, key mapping, Preferences</td><td><span class="pill no">Not possible</span></td></tr>
 </table></div>
 <p><a href="https://github.com/whybothercoding/ableton-mcp-server/blob/main/docs/beyond-the-api.md">All verdicts and what was tried</a>.</p>
 </main>
