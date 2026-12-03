@@ -2,7 +2,7 @@
   "name": "ableton-mcp-server",
   "version": "3.0.0",
   "description": "MCP server for Ableton Live 12+: read, compose, mix and automate a Live Set through a Remote Script that runs inside Live",
-  "author": "IndieGoWeb Ltd",
+  "author": "whybothercoding",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/whybothercoding/ableton-mcp-server.git"
